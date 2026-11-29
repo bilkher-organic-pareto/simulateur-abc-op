@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur ABC Media × Organic Pareto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: graphics desk of a business paper — calm, factual, numbers first.
+   IDEA: a partnership term sheet that recalculates live as you move the levers.
+   PICTURE: stacked monthly bars of clients by offer, and the EBE curve beside the levers.
+   COLOUR and TYPE: white ground, ink, teal for the Fiche, claret for Partner; Libre Franklin.
+   LAYOUT: finding + key figures, levers + charts, yearly table, per-client value, roles, rules, sources, decisions. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--card:light-dark(#f4f5f6,#1d2023);--ink:light-dark(#15181a,#eef1f2);--mute:light-dark(#5b6268,#a8b0b6);--line:light-dark(#dfe3e6,#33383c);--teal:#0d7680;--teal2:light-dark(#7bb9be,#5aa3a9);--claret:light-dark(#990f3d,#e0567f);--gold:light-dark(#b5651d,#e3a060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band+.band{padding-top:0}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance;max-width:20ch}
+h2{font-weight:800;font-size:24px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+p.lead{font-size:17px;max-width:68ch;margin:0;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px}
+.kpi{background:var(--card);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(20px,2.4vw,28px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--card);border-radius:12px;padding:18px}
+.ctl{margin-bottom:16px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+.ctl output{font-weight:800;white-space:nowrap}
+.ctl small{display:block;font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.charts{display:grid;gap:20px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:8px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}.tip.on{opacity:1}.fig svg{cursor:crosshair}
+.logos{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:28px;color:var(--ink)}.logos svg{display:block}.lg-abc{height:34px;width:auto}.lg-op{height:30px;width:auto}.logos .x{font-size:22px;color:var(--mute)}
+.offres{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.offres:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:4px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:800;font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800}
+tr.sub td{color:var(--mute);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.who{background:var(--card);border-radius:12px;padding:18px}
+.who h3{margin:0 0 8px;font-size:19px;font-weight:800}
+.who ul{margin:0;padding-left:20px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.t-v{background:var(--teal);color:#fff}.t-b{background:var(--claret);color:#fff}.t-d{background:var(--ink);color:var(--bg)}.t-h{border:1px solid var(--mute);color:var(--mute)}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+.sec{margin-top:40px}.sec>p{margin:0 0 14px;max-width:70ch}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.kpi b{transition:color .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <div class="logos"><svg viewBox="0 0 127.5 57.2" role="img" aria-label="ABC Media" class="lg-abc" fill="currentColor"><g>
+	<path d="M19.7,57.2C8.8,57.2,0,48.3,0,37.5c0-10.9,8.8-19.7,19.7-19.7s19.7,8.8,19.7,19.7v17.6c0,1.1-0.9,2-2,2
+		s-2-0.9-2-2V37.5c0-8.7-7-15.7-15.7-15.7S4,28.8,4,37.5c0,8.7,7,15.7,15.7,15.7c1.1,0,2,0.9,2,2S20.8,57.2,19.7,57.2z"/>
+	<path d="M67.3,57.2c-10.9,0-19.7-8.9-19.7-19.9V2c0-1.1,0.9-2,2-2s2,0.9,2,2v35.2c0,8.8,7,15.9,15.7,15.9
+		S83,46,83,37.2c0-8.8-7-15.9-15.7-15.9c-1.1,0-2-0.9-2-2s0.9-2,2-2c10.9,0,19.7,8.9,19.7,19.9C87,48.2,78.2,57.2,67.3,57.2z"/>
+	<path d="M113.1,57.2C113.1,57.2,113.1,57.2,113.1,57.2c-5.2,0-10.1-2.1-13.8-5.8c-7.6-7.7-7.6-20.2,0-27.8
+		c3.7-3.7,8.6-5.8,13.8-5.8c0,0,0,0,0,0c5.2,0,10.1,2.1,13.8,5.8c0.8,0.8,0.8,2.1,0,2.8c-0.8,0.8-2.1,0.8-2.8,0
+		c-2.9-3-6.8-4.6-11-4.6c0,0,0,0,0,0c-4.2,0-8.1,1.6-11,4.6c-6.1,6.1-6.1,16.1,0,22.2c2.9,3,6.8,4.6,11,4.6c0,0,0,0,0,0
+		c4.2,0,8.1-1.6,11-4.6c0.8-0.8,2-0.8,2.8,0c0.8,0.8,0.8,2,0,2.8C123.2,55.1,118.3,57.2,113.1,57.2z"/>
+</g>
+</svg><span class="x">×</span><svg viewBox="0 0 2722.7 436.44" role="img" aria-label="Organic Pareto" class="lg-op"><path fill="currentColor" d="M1956.65,409.57v-83.75h32.88c17,0,25.38,8.5,25.38,21.25,0,8.75-5.12,17.25-20.12,18.88,17.75,1.88,23.88,10.75,23.88,21.25,0,14.12-10.12,22.38-28.25,22.38h-33.75ZM1964.9,333.07v29.88h21.62c11.75,0,20-3.5,20-14.88s-8.25-15-19.62-15h-22ZM1964.9,370.19v32.12h24.12c14.12,0,21.25-4.75,21.25-16.12s-9.62-16-22.5-16h-22.88Z"/><path fill="currentColor" d="M2050.15,409.57v-32.12l-31.25-51.62h10l18,30.5,7.38,14.75,7.62-14.62,18.5-30.62h9.25l-31.25,51.62v32.12h-8.25Z"/><path fill="currentColor" d="M2128.4,409.57v-83.75h32.88c17,0,25.38,8.5,25.38,21.25,0,8.75-5.12,17.25-20.12,18.88,17.75,1.88,23.88,10.75,23.88,21.25,0,14.12-10.12,22.38-28.25,22.38h-33.75ZM2136.65,333.07v29.88h21.62c11.75,0,20-3.5,20-14.88s-8.25-15-19.62-15h-22ZM2136.65,370.19v32.12h24.12c14.12,0,21.25-4.75,21.25-16.12s-9.62-16-22.5-16h-22.88Z"/><path fill="currentColor" d="M2206.65,409.57v-83.75h8.25v83.75h-8.25Z"/><path fill="currentColor" d="M2237.03,409.57v-83.75h8.25v76.5h45v7.25h-53.25Z"/><path fill="currentColor" d="M2298.02,409.57v-83.75h8.25v32.75l-.38,13.88,10.75-11.5,33.25-35.12h10.38l-31.38,32.75,34.25,51h-10.12l-30-45.12-16.75,17.75v27.38h-8.25Z"/><path fill="currentColor" d="M2373.15,409.57v-83.75h8.25v37.38h46.75v-37.38h8.25v83.75h-8.25v-39h-46.75v39h-8.25Z"/><path fill="currentColor" d="M2458.52,409.57v-83.75h56.25v7.25h-48v30.12h39.88v7.38h-39.88v31.75h48v7.25h-56.25Z"/><path fill="currentColor" d="M2527.15,409.57v-83.75h34.62c16.5,0,28.12,8.62,28.12,25,0,14-9.38,22.38-23.75,23.5,4.12,1.38,7.5,4.12,10.38,9.12l15.5,26.12h-9.62l-15.38-26.12c-3.12-5.62-8.38-8.5-16.5-8.5h-15.12v34.62h-8.25ZM2535.4,333.07v35.12h25.25c11.75,0,20.88-4.75,20.88-17.38s-9.12-17.75-21-17.75h-25.12Z"/><path fill="currentColor" d="M2626.35,93.56v-59.68h-21.26v-5.66h48.96v5.66h-21.26v59.68h-6.44Z"/><path fill="currentColor" d="M2659.12,93.56V28.22h7.02l19.11,35.6,5.66,11.8,5.66-11.8,19.11-35.6h7.02v65.34h-6.34v-41.74l.58-14.53-6.24,13.46-16.68,30.82h-6.24l-16.68-30.82-6.34-13.46.78,14.53v41.74h-6.44Z"/><path fill="currentColor" d="M291.69,267.76V77.78h49.56v67.11c4.13-43.71,26.16-69.86,64.01-69.86h7.57v53.69h-14.46c-28.22,0-44.05,15.83-44.05,44.05v94.99h-62.64Z"/><path fill="currentColor" d="M456.89,340.03v-52.31c15.83,2.06,37.51,3.78,54.03,3.78,42.33,0,61.6-13.08,61.6-41.99v-16.52c-11.36,23.06-33.04,36.14-62.98,36.14-51.62,0-83.63-39.23-83.63-93.61v-8.26c0-54.38,35.1-94.99,87.42-94.99,33.04,0,57.13,16.52,68.14,47.15v-41.64h49.56v167.61c0,70.55-39.58,98.43-118.05,98.43-18.93,0-40.27-1.38-56.1-3.78ZM571.15,173.8v-8.26c0-26.5-19.27-41.64-40.61-41.64-24.78,0-41.99,18.59-41.99,47.49s17.21,46.12,41.99,46.12c22.37,0,40.61-15.83,40.61-43.71Z"/><path fill="currentColor" d="M657.36,212c0-42.68,36.83-60.23,88.45-60.23h29.94c-.34-17.21-7.92-25.12-25.81-25.12-13.42,0-48.87,1.38-71.93,2.75v-52.31c16.52-1.38,45.08-2.75,65.73-2.75,58.51,0,91.89,25.47,91.89,78.12v115.3h-49.56v-35.11c-8.6,25.81-28.57,39.92-60.23,39.92-40.27,0-68.49-22.37-68.49-60.57ZM775.76,197.55v-13.42h-29.94c-16.86,0-26.5,9.29-26.5,23.4s9.29,23.06,26.5,23.06c16.18,0,28.57-7.57,29.94-33.04Z"/><path fill="currentColor" d="M861.97,267.76V77.78h49.56v49.9c7.23-37.86,29.25-56.1,63.67-56.1h2.75c43.02,0,67.8,28.22,67.8,87.42v108.75h-62.64v-110.48c0-17.55-11.01-29.94-28.91-29.94s-29.6,12.39-29.6,30.63v109.79h-62.64Z"/><path fill="currentColor" d="M1096.17,267.76V123.21h-24.09v-45.43h86.73v189.98h-62.64ZM1088.6,31.32c0-18.24,10.32-31.32,33.04-31.32s33.04,13.08,33.04,31.32-10.32,31.32-33.04,31.32-33.04-13.08-33.04-31.32Z"/><path fill="currentColor" d="M1185.14,176.9v-6.88c0-53,34.42-99.12,97.74-99.12,51.97,0,88.45,33.38,91.2,80.19h-61.26c-1.38-15.14-11.36-27.19-29.94-27.19-24.09,0-35.1,19.62-35.1,49.56s8.95,48.18,35.1,48.18c19.27,0,29.25-10.67,31.32-28.22h61.26c-2.75,48.18-40.61,81.22-92.58,81.22-65.73,0-97.74-47.49-97.74-97.74Z"/><path fill="currentColor" d="M1480.09,267.76V14.45h96.71c64.7,0,104.97,34.07,104.97,90.51v5.51c0,56.1-40.27,90.51-104.97,90.51h-32.7v66.77h-64.01ZM1544.1,69.52v76.4h34.42c23.4,0,38.55-14.45,38.55-38.2s-15.14-38.2-38.55-38.2h-34.42Z"/><path fill="currentColor" d="M1687.47,212c0-42.68,36.82-60.23,88.45-60.23h29.94c-.34-17.21-7.92-25.12-25.81-25.12-13.42,0-48.87,1.38-71.93,2.75v-52.31c16.52-1.38,45.08-2.75,65.74-2.75,58.51,0,91.89,25.47,91.89,78.12v115.3h-49.56v-35.11c-8.6,25.81-28.57,39.92-60.23,39.92-40.27,0-68.49-22.37-68.49-60.57ZM1805.86,197.55v-13.42h-29.94c-16.86,0-26.5,9.29-26.5,23.4s9.29,23.06,26.5,23.06c16.18,0,28.57-7.57,29.94-33.04Z"/><path fill="currentColor" d="M1892.08,267.76V77.78h49.56v67.11c4.13-43.71,26.16-69.86,64.01-69.86h7.57v53.69h-14.45c-28.22,0-44.05,15.83-44.05,44.05v94.99h-62.64Z"/><path fill="currentColor" d="M2026.39,176.21v-6.88c0-51.28,36.48-98.43,98.09-98.43s96.02,46.46,96.02,99.12v19.96h-134.91c4.13,21.68,17.21,34.42,40.96,34.42,17.21,0,28.91-6.2,33.38-16.52h57.13c-8.26,38.89-41.99,66.77-90.52,66.77-64.01,0-100.15-49.21-100.15-98.43ZM2085.58,156.25h76.06c-3.78-22.71-16.18-35.1-37.17-35.1s-34.42,11.7-38.89,35.1Z"/><path fill="currentColor" d="M2345.12,270.51c-61.95,0-84.32-20.31-84.32-80.19v-67.11h-27.53v-45.43h27.88V28.22h57.82v49.56h51.97v45.43h-52.31v68.83c0,16.86,9.29,26.16,26.16,26.16h26.16v52.31h-25.81Z"/><path fill="currentColor" d="M2384.33,177.59v-8.26c0-55.41,40.96-98.43,105.66-98.43s105.66,43.02,105.66,98.43v8.26c0,53-38.55,97.05-105.66,97.05s-105.66-44.05-105.66-97.05ZM2533.01,173.46c0-29.25-15.49-50.25-43.02-50.25s-43.02,20.99-43.02,50.25,14.45,48.87,43.02,48.87,43.02-20.31,43.02-48.87Z"/><path fill="currentColor" d="M55.09,126.6H0c1.41-12.87,4.69-25.17,9.51-36.68h43.31s-27.28-28.02-27.28-28.02c3.88-5.21,8.14-10.13,12.71-14.71,4.42-4.42,9.17-8.55,14.18-12.31l27.57,28.31V18.88c11.22-4.83,23.23-8.16,35.77-9.75v56.78c0,33.52-27.17,60.69-60.69,60.69Z"/><path fill="currentColor" d="M80.01,264.36v-44.32l-27.57,28.31c-5.02-3.76-9.77-7.89-14.18-12.3-4.57-4.57-8.84-9.5-12.71-14.71l27.28-28.02H9.51c-4.83-11.51-8.1-23.82-9.51-36.68h55.09c33.52,0,60.69,27.17,60.69,60.69v56.78c-12.54-1.59-24.55-4.92-35.77-9.75Z"/><path fill="currentColor" d="M265.36,126.6h-55.09c-33.52,0-60.69-27.17-60.69-60.69V9.14c12.54,1.59,24.55,4.92,35.77,9.75v44.32l27.57-28.31c10.19,7.67,19.26,16.78,26.9,27.01l-27.28,28.02h43.31c4.83,11.51,8.1,23.82,9.51,36.68Z"/><path fill="#f15a24" d="M149.58,274.11v-56.78c0-33.52,27.17-60.69,60.69-60.69h55.09c-1.41,12.87-4.69,25.17-9.51,36.68h-43.31l27.28,28.02c-3.88,5.21-8.14,10.13-12.71,14.71-4.42,4.42-9.17,8.55-14.18,12.3l-27.57-28.31v44.32c-11.22,4.83-23.23,8.16-35.77,9.75Z"/><circle fill="#f15a24" cx="132.68" cy="140.99" r="31.96"/></svg></div>
+  <h1>Une fiche à moins de 300 CHF pour faire le volume, la montée en gamme pour faire la marge</h1>
+  <p class="lead">Simulation sur 3 ans du partenariat ABC Media × Organic Pareto. ABC Media vend, signe, suit la satisfaction client et fait monter les clients vers les offres du haut. Organic Pareto produit et livre, en marque blanche. On partage l'EBE 50/50 une fois tous les frais payés ensemble ; chacun gère ensuite sa fiscalité sur sa moitié.</p>
+  <a class="offres" href="https://offres.organic-pareto.com/">Voir toutes les offres Organic Pareto (Starter, Partner, Elite)</a>
+  <div class="kpis" id="kpis"></div>
+</div></div>
+
+<div class="band"><div class="wrap main">
+  <div class="panel">
+    <h2>Les leviers</h2>
+    <p class="small" style="margin:0 0 12px">Bougez-les ensemble : tout se recalcule.</p>
+    <div class="presets" id="presets">
+      <button data-p="prudent">Prudent</button><button data-p="base">Base</button><button data-p="ambitieux">Ambitieux</button>
+    </div>
+    <div class="ctl"><label for="depart">Clients pilotes au départ <output id="o-depart"></output></label><input type="range" id="depart" min="0" max="50" step="1"><small>Signés au mois 1 dans la base d'ABC (test de 90 jours).</small></div>
+    <div class="ctl"><label for="nouv">Nouveaux clients Fiche par mois <output id="o-nouv"></output></label><input type="range" id="nouv" min="0" max="30" step="1"><small>À partir du mois 4, après le test (aucun nouveau client aux mois 2 et 3).</small></div>
+    <div class="ctl"><label for="up">Clients qui montent à chaque appel de suivi <output id="o-up"></output></label><input type="range" id="up" min="1" max="10" step="1"><small>Appels offerts aux mois 3, 6 et 9.</small></div>
+    <div class="ctl"><label for="toP">Part des montées qui vont en Partner <output id="o-toP"></output></label><input type="range" id="toP" min="0" max="60" step="5"><small>Le reste va en Starter. 15 % des Starter passent Partner après 6 mois.</small></div>
+    <div class="ctl"><label for="ren">Fiches renouvelées à 12 mois <output id="o-ren"></output></label><input type="range" id="ren" min="60" max="95" step="5"><small>Starter et Partner : 85 %.</small></div>
+    <div class="ctl"><label for="prix">Prix de la Fiche Google 365 <output id="o-prix"></output></label><input type="range" id="prix" min="249" max="349" step="1"><small>CHF HT par mois, engagement 12 mois.</small></div>
+    <div class="ctl" style="margin:0"><label for="mkt">Marketing et événements par mois <output id="o-mkt"></output></label><input type="range" id="mkt" min="0" max="5000" step="250"><small>500 CHF pendant le test, puis ce montant. Payé par le pot commun.</small></div>
+  </div>
+  <div class="charts">
+    <div class="panel">
+      <h2>Clients actifs par offre, mois par mois</h2>
+      <div class="legend"><span><i style="background:var(--teal)"></i>Fiche Google 365</span><span><i style="background:var(--teal2)"></i>Starter</span><span><i style="background:var(--claret)"></i>Partner</span></div>
+      <div class="fig"><div class="tip" id="t1"></div><svg id="c1" role="img" aria-label="Clients actifs par offre sur 36 mois"></svg></div>
+    </div>
+    <div class="panel">
+      <h2>EBE à partager par mois</h2>
+      <div class="legend"><span><i style="background:var(--gold)"></i>EBE du mois, en CHF</span><span>La moitié revient à chaque partenaire.</span></div>
+      <div class="fig"><div class="tip" id="t2"></div><svg id="c2" role="img" aria-label="EBE mensuel sur 36 mois"></svg></div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>Année par année</h2>
+  <p class="small" style="margin:0 0 12px">CHF hors TVA, avant impôts. Clients en fin d'année.</p>
+  <div class="scroll"><table id="years"></table></div>
+
+  <div class="sec">
+    <h2>Ce qu'un client rapporte à chacun, par marche</h2>
+    <p>Pour ABC, chaque montée vaut beaucoup plus qu'une nouvelle fiche, sans un franc de production à avancer. ABC a tout à gagner à pousser les offres du haut, et rien à perdre.</p>
+    <div class="scroll"><table class="stack" id="unit"></table></div>
+  </div>
+
+  <div class="sec grid2">
+    <div class="who"><h3>ABC Media (Vitor) : le front</h3><ul>
+      <li>La marque, les contrats, les clients : ils restent à ABC.</li>
+      <li>Vendre : base de 300, événements, réseau.</li>
+      <li>Signer, avec le closer suisse.</li>
+      <li>La satisfaction client et la relation au quotidien.</li>
+      <li>Les montées vers Starter et Partner, à chaque appel de suivi.</li>
+      <li>Encaisser, relancer les impayés.</li>
+    </ul></div>
+    <div class="who"><h3>Organic Pareto (Bilkher) : la production</h3><ul>
+      <li>Produire : fiches, avis, publications, sites, rapports.</li>
+      <li>Tenir la qualité, mois après mois.</li>
+      <li>Livrer en marque blanche, sous le nom d'ABC.</li>
+      <li>Donner au front, dans chaque rapport, de quoi proposer la marche suivante.</li>
+    </ul></div>
+  </div>
+
+  <div class="sec">
+    <h2>Les règles du 50/50</h2>
+    <ol class="steps">
+      <li>ABC encaisse les clients en CHF.</li>
+      <li>On retire ensemble tous les frais du programme : production, closer, marketing, encaissement. Les coûts sont refacturés au prix coûtant, sans marge.</li>
+      <li>Ce qui reste, l'EBE, se partage 50/50, sur l'encaissé et pas sur le facturé.</li>
+      <li>Chacun gère sa fiscalité sur sa moitié, dans son pays. Les impôts ne passent pas dans le 50/50.</li>
+      <li>Le temps de Vitor (vente) et celui de Bilkher (production) ne sont pas des frais : c'est l'apport de chacun. La structure de chacun reste à sa charge.</li>
+    </ol>
+  </div>
+
+  <div class="sec">
+    <h2>D'où viennent les chiffres</h2>
+    <p>Ce que Vitor a dit, ce que Bilkher a mis, et ce qui reste à valider ensemble.</p>
+    <table class="stack" id="src"></table>
+  </div>
+
+  <div class="sec">
+    <h2>Ce qu'on tranche en décembre, pour démarrer en janvier</h2>
+    <ol class="steps">
+      <li>Le 50/50 sur l'EBE, frais déduits ensemble, fiscalité chacun chez soi.</li>
+      <li>Les prix : Fiche 297 CHF HT sur 12 mois, Starter 1 000, Partner 2 000, et les 3 appels de suivi.</li>
+      <li>Les 10 clients pilotes de la base, et la date du premier événement.</li>
+      <li>Le closer suisse : profil, rémunération (10 % la première année, montées comprises), arrivée.</li>
+      <li>Les critères de fin de test (fin avril) : livraison, impayés, satisfaction, coût de production.</li>
+    </ol>
+    <p class="small" style="margin-top:14px">Décembre : on valide. Janvier : on lance les 10 pilotes. Fin avril : décision de continuer. Août : première vérification de la montée en gamme.</p>
+  </div>
+</div></div>
+
+<script>
+{
+function simulate(o){
+  const P={F:o.prix,S:1000,P:2000};
+  const MAT={F:43,S:83,P:83}, PROD={F:14,S:204,P:394};
+  const rates=[Math.max(o.up-1,0)/100,o.up/100,o.up/100], toP=o.toP/100, ren=o.ren/100;
+  let co=[];const rows=[];
+  for(let m=1;m<=36;m++){
+    const n=m===1?o.depart:(m<4?0:o.nouv);
+    if(n) co.push({o:'F',n,a:0,c:P.F*0.10});
+    const nc=[];
+    for(const c of co){
+      c.a++;
+      if(c.a>1&&(c.a-1)%12===0) c.n*= c.o==='F'?ren:0.85;
+      if(c.o==='F'&&[4,7,10].includes(c.a)){const u=c.n*rates[[4,7,10].indexOf(c.a)];c.n-=u;
+        nc.push({o:'S',n:u*(1-toP),a:0,c:(P.S-P.F)*0.10});nc.push({o:'P',n:u*toP,a:0,c:(P.P-P.F)*0.10});}
+      if(c.o==='S'&&c.a===7){const u=c.n*0.15;c.n-=u;nc.push({o:'P',n:u,a:0,c:(P.P-P.S)*0.10});}
+    }
+    for(const c of nc)c.a=1; co=co.concat(nc);
+    const cnt={F:0,S:0,P:0};for(const c of co)cnt[c.o]+=c.n;
+    const fiches=cnt.F+cnt.S+cnt.P;
+    const ca=cnt.F*P.F+cnt.S*P.S+cnt.P*P.P;
+    const mat=cnt.F*MAT.F+cnt.S*MAT.S+cnt.P*MAT.P+n*15;
+    const prod=cnt.F*PROD.F+cnt.S*PROD.S+cnt.P*PROD.P+Math.ceil(cnt.F/250)*600+n*18;
+    const closer=co.filter(c=>c.a<=12).reduce((s,c)=>s+c.n*c.c,0);
+    const mkt=(m>=4?o.mkt:500)+(m===1?286:0);
+    const enc=ca*0.015;
+    rows.push({m,cnt,ca,mat,prod,closer,mkt,enc,ebe:ca-mat-prod-closer-mkt-enc,fiches});
+  }
+  return rows;
+}
+const PRE={prudent:{depart:10,nouv:5,up:3,toP:30,ren:75,prix:297,mkt:1500},base:{depart:10,nouv:10,up:5,toP:30,ren:80,prix:297,mkt:1500},ambitieux:{depart:10,nouv:20,up:7,toP:30,ren:85,prix:297,mkt:1500}};
+const ids=['depart','nouv','up','toP','ren','prix','mkt'];
+const fmt=v=>Math.round(v).toLocaleString('fr-CH').replace(/[  ,’']/g,' ');
+const chf=v=>fmt(v)+' CHF';
+const k=v=>Math.abs(v)>=10000?(Math.round(v/1000)).toLocaleString('fr-CH')+' k':fmt(v);
+let st={...PRE.base};
+try{const s=JSON.parse(localStorage.getItem('abc-simu')||'null');if(s)st={...st,...s}}catch(e){}
+const unit={depart:v=>v+'\u00a0clients',nouv:v=>v+'/mois',up:v=>v+' %',toP:v=>v+' %',ren:v=>v+' %',prix:v=>v+' CHF',mkt:v=>fmt(v)+' CHF'};
+let rows=[];
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+function yr(i){const y=rows.slice(i*12,i*12+12);const e=y[11];return{e,ca:sum(y,x=>x.ca),mat:sum(y,x=>x.mat),prod:sum(y,x=>x.prod),closer:sum(y,x=>x.closer),mkt:sum(y,x=>x.mkt),enc:sum(y,x=>x.enc),ebe:sum(y,x=>x.ebe)}}
+function render(){
+  for(const id of ids){document.getElementById(id).value=st[id];document.getElementById('o-'+id).textContent=unit[id](st[id])}
+  for(const b of document.querySelectorAll('#presets button')){const p=PRE[b.dataset.p];b.setAttribute('aria-pressed',ids.every(i=>p[i]==st[i]))}
+  rows=simulate(st);
+  const Y=[0,1,2].map(yr);
+  const last=rows[35];
+  const kp=[[chf(Y[0].ebe/2),'part de chacun en année 1'],[chf(Y[1].ebe/2),'part de chacun en année 2'],[chf(Y[2].ebe/2),'part de chacun en année 3'],[Math.round(last.cnt.F+last.cnt.S+last.cnt.P)+' clients','actifs au mois 36, dont '+Math.round(last.cnt.S+last.cnt.P)+' montés'],[Math.round(Y[2].ebe/Y[2].ca*100)+' %','EBE en % du chiffre d’affaires, année 3']];
+  document.getElementById('kpis').innerHTML=kp.map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const L=(lab,f,cls='')=>`<tr class="${cls}"><td>${lab}</td>${Y.map(y=>`<td class="n">${f(y)}</td>`).join('')}</tr>`;
+  document.getElementById('years').innerHTML=`<thead><tr><th></th><th class="n">Année 1</th><th class="n">Année 2</th><th class="n">Année 3</th></tr></thead><tbody>`+
+   L('Clients Fiche Google 365',y=>Math.round(y.e.cnt.F))+L('Clients Starter',y=>Math.round(y.e.cnt.S))+L('Clients Partner',y=>Math.round(y.e.cnt.P))+
+   L('Chiffre d’affaires encaissé',y=>fmt(y.ca),'tot')+
+   L('Production (équipes Organic Pareto, outils, kits)',y=>'−'+fmt(y.mat+y.prod),'sub')+
+   L('Closer (10 % la 1re année)',y=>'−'+fmt(y.closer),'sub')+L('Marketing et événements',y=>'−'+fmt(y.mkt),'sub')+L('Frais d’encaissement (1,5 %)',y=>'−'+fmt(y.enc),'sub')+
+   L('EBE à partager',y=>fmt(y.ebe),'tot')+L('EBE en % du chiffre d’affaires',y=>Math.round(y.ebe/y.ca*100)+' %')+
+   L('Part ABC Media (50 %)',y=>fmt(y.ebe/2),'tot')+L('Part Organic Pareto (50 %)',y=>fmt(y.ebe/2),'tot')+`</tbody>`;
+  const P={F:st.prix,S:1000,P:2000},CO={F:57,S:287,P:477},sup={F:st.prix,S:1000-st.prix,P:2000-st.prix};
+  const U=[['F','Fiche Google 365'],['S','Starter'],['P','Partner']].map(([o,n])=>{const y1=(P[o]-CO[o]-P[o]*.015-10-sup[o]*.1)*12,y2=(P[o]-CO[o]-P[o]*.015-10)*12;return`<tr><td>${n}</td><td class="n">${fmt(P[o])}</td><td class="n">${fmt(CO[o])}</td><td class="n">${Math.round(y2/12/P[o]*100)} %</td><td class="n">${fmt(y1/2)}</td><td class="n">${fmt(y2/2)}</td></tr>`}).join('');
+  document.getElementById('unit').innerHTML=`<thead><tr><th>Offre</th><th class="n">Prix / mois</th><th class="n">Coût de production / mois</th><th class="n">EBE</th><th class="n">Pour chacun, 1re année</th><th class="n">Pour chacun, ensuite</th></tr></thead><tbody>${U}</tbody>`;
+  draw1();draw2();
+  try{localStorage.setItem('abc-simu',JSON.stringify(st))}catch(e){}
+}
+const SRC=[
+ ['Base de 300 clients ABC, à contacter en premier','ABC (Vitor)','t-v'],
+ ['Prix actuels d’ABC : ~286-300 CHF/mois la fiche, ~1 000 CHF site + fiche','ABC (Vitor)','t-v'],
+ ['Closer suisse et événements à Neuchâtel pour signer','ABC (Vitor)','t-v'],
+ ['Fiche à 297 CHF HT, 12 mois ; Starter 1 000 ; Partner 2 000','Organic Pareto (Bilkher)','t-b'],
+ ['Appels de suivi offerts aux mois 3, 6 et 9 pour faire monter','Organic Pareto (Bilkher)','t-b'],
+ ['Coûts de production par offre, sur la base des clients actuels d’Organic Pareto','Organic Pareto (Bilkher)','t-b'],
+ ['Taux de montée, renouvellement, rythme des nouveaux clients','Hypothèse à valider','t-h'],
+ ['Closer à 10 % la 1re année, frais d’encaissement 1,5 %','Hypothèse à valider','t-h']];
+document.getElementById('src').innerHTML='<thead><tr><th>Chiffre</th><th>Source</th></tr></thead><tbody>'+SRC.map(s=>`<tr><td>${s[0]}</td><td><span class="tag ${s[2]}">${s[1]}</span></td></tr>`).join('')+'</tbody>';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888';
+function axis(W,H,pad,max,f){const t=[0,.5,1].map(r=>max*r);return t.map(v=>{const y=H-pad.b-(H-pad.t-pad.b)*v/max;return`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".15"/><text x="${pad.l-6}" y="${y+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${f(v)}</text>`}).join('')+[12,24,36].map(m=>{const x=pad.l+(W-pad.l-pad.r)*(m-.5)/36;return`<text x="${x}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${W<520?'A'+m/12:'Fin année '+m/12}</text>`}).join('')}
+const s1=document.getElementById('c1'),s2=document.getElementById('c2');
+function draw1(){const W=s1.clientWidth,H=s1.clientHeight;if(!W)return;const pad={l:44,r:8,t:10,b:26};const max=Math.max(10,Math.ceil(Math.max(...rows.map(r=>r.fiches))/50)*50);const bw=(W-pad.l-pad.r)/36;const h=v=>(H-pad.t-pad.b)*v/max;const cols={F:css('--teal'),S:css('--teal2'),P:css('--claret')};
+ s1.style.color=css('--ink');s1.innerHTML=axis(W,H,pad,max,v=>Math.round(v))+rows.map((r,i)=>{let y=H-pad.b;return['F','S','P'].map(o=>{const hh=h(r.cnt[o]);y-=hh;return hh>0?`<rect x="${pad.l+i*bw+1}" y="${y}" width="${Math.max(bw-2,1)}" height="${hh}" fill="${cols[o]}"/>`:''}).join('')}).join('')}
+function draw2(){const W=s2.clientWidth,H=s2.clientHeight;if(!W)return;const pad={l:52,r:8,t:10,b:26};const mx=Math.max(...rows.map(r=>r.ebe)),max=Math.max(1000,Math.ceil(mx/10000)*10000);const bw=(W-pad.l-pad.r)/36;const g=css('--gold');
+ s2.style.color=css('--ink');s2.innerHTML=axis(W,H,pad,max,k)+rows.map((r,i)=>{const hh=(H-pad.t-pad.b)*Math.max(r.ebe,0)/max;return`<rect x="${pad.l+i*bw+1}" y="${H-pad.b-hh}" width="${Math.max(bw-2,1)}" height="${hh}" fill="${g}"/>`}).join('')}
+function hover(svg,tip,padL,html){
+  const mv=e=>{const b=svg.getBoundingClientRect(),x=e.clientX-b.left,W=b.width;const i=Math.floor((x-padL)/((W-padL-8)/36));if(i<0||i>35){tip.classList.remove('on');return}
+    tip.innerHTML=html(rows[i]);tip.classList.add('on');const tw=tip.offsetWidth;let l=x+14;if(l+tw>W)l=x-tw-14;tip.style.left=Math.max(0,l)+'px';tip.style.top=Math.max(0,e.clientY-b.top-20)+'px'};
+  svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);svg.addEventListener('pointerleave',()=>tip.classList.remove('on'))}
+hover(s1,document.getElementById('t1'),44,r=>`<b>Mois ${r.m}</b><br>Fiche : ${Math.round(r.cnt.F)}<br>Starter : ${Math.round(r.cnt.S)}<br>Partner : ${Math.round(r.cnt.P)}<br>Total : ${Math.round(r.fiches)} clients`);
+hover(s2,document.getElementById('t2'),52,r=>`<b>Mois ${r.m}</b><br>Chiffre d’affaires : ${chf(r.ca)}<br>EBE : ${chf(r.ebe)}<br>Part de chacun : ${chf(r.ebe/2)}`);
+const ro=new ResizeObserver(()=>{draw1();draw2()});ro.observe(s1);ro.observe(s2);
+for(const id of ids)document.getElementById(id).addEventListener('input',e=>{st[id]=+e.target.value;render()});
+for(const b of document.querySelectorAll('#presets button'))b.addEventListener('click',()=>{st={...PRE[b.dataset.p]};render()});
+render();
+}
+</script>
+</body>
+</html>
